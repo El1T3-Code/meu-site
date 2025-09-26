@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>Cadastro de Produtos EMEI GEMA – Jales-SP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <div id="telaInicial">
+        <h1>Cadastro de Produtos EMEI GEMA – Jales-SP</h1>
+
+        <div id="loginContainer">
+            <h2>Login</h2>
+            <p id="authMessage"></p>
+            
+            <label for="loginEmail">E-mail:</label>
+            <input type="email" id="loginEmail" placeholder="Seu e-mail" required />
+            
+            <label for="loginSenha">Senha:</label>
+            <input type="password" id="loginSenha" placeholder="Sua senha" required />
+            
+            <button onclick="fazerLoginTeste()">Entrar</button>
+
+            <p style="margin-top: 10px; margin-bottom: 20px;">
+                <button class="link-btn" onclick="showRecoveryEmailStep()">Esqueci a Senha?</button>
+            </p>
+            
+            <p style="margin-top: 20px;">Não tem uma conta?</p>
+            <button class="secundario" onclick="mostrarCadastroAuth()">Cadastre-se</button>
+        </div>
+        
+        <div id="cadastroContainerPrincipal" style="display:none; margin-top: 20px; width: 100%; text-align: left;">
+            <hr>
+            <h3>Cadastre um Novo Usuário</h3>
+            
+            <label for="cadastroNome">Nome:</label>
+            <input type="text" id="cadastroNome" placeholder="Seu nome" required />
+
+            <label for="cadastroSobrenome">Sobrenome:</label>
+            <input type="text" id="cadastroSobrenome" placeholder="Seu sobrenome" required />
+
+            <label for="cadastroIdade">Idade:</label>
+            <input type="number" id="cadastroIdade" placeholder="Sua idade (opcional)" min="16" max="100" />
+            
+            <label style="margin-top: 15px;">Sexo:</label>
+            <div class="radio-group">
+                <input type="radio" id="sexoMasc" name="cadastroSexo" value="Masculino" checked>
+                <label for="sexoMasc">Masculino</label>
+                
+                <input type="radio" id="sexoFem" name="cadastroSexo" value="Feminino">
+                <label for="sexoFem">Feminino</label>
+                
+                <input type="radio" id="sexoNaoDizer" name="cadastroSexo" value="Prefiro não dizer">
+                <label for="sexoNaoDizer">Prefiro não dizer</label>
+            </div>
+            
+            <label for="cadastroEmail">E-mail:</label>
+            <input type="email" id="cadastroEmail" placeholder="Novo e-mail" required />
+            <label for="cadastroSenha">Senha (mínimo 6 caracteres):</label>
+            <input type="password" id="cadastroSenha" placeholder="Nova senha" required />
+            
+            <button onclick="cadastrarUsuarioTeste()">Finalizar Cadastro</button>
+            <button class="secundario" onclick="mostrarLogin()">Voltar ao Login</button>
+        </div>
+        
+        <div id="recoverEmailContainer" style="display:none; margin-top: 20px;">
+            <hr>
+            <h3>Recuperação de Senha (Passo 1/2)</h3>
+            <p id="recoveryMessage" style="margin-bottom: 15px;"></p>
+            
+            <label for="recoveryEmail">Informe o E-mail de Recuperação:</label>
+            <input type="email" id="recoveryEmail" placeholder="Seu e-mail cadastrado" required />
+            
+            <button onclick="submitRecoveryEmail()">Próximo (Verificar E-mail)</button>
+            <button class="secundario" onclick="mostrarLogin()">Voltar ao Login</button>
+        </div>
+
+        <div id="recoverPasswordContainer" style="display:none; margin-top: 20px;">
+            <hr>
+            <h3>Recuperação de Senha (Passo 2/2)</h3>
+            
+            <p id="resetEmailDisplay" style="font-weight: bold; color: var(--cor-primaria);"></p>
+            
+            <label for="newPassword">Nova Senha (mínimo 6 caracteres):</label>
+            <input type="password" id="newPassword" placeholder="Crie uma nova senha" required />
+            
+            <label for="confirmNewPassword">Confirme a Nova Senha:</label>
+            <input type="password" id="confirmNewPassword" placeholder="Repita a nova senha" required />
+            
+            <button onclick="submitNewPassword()">Cadastrar Nova Senha</button>
+            <button class="secundario" onclick="mostrarLogin()">Cancelar e Voltar</button>
+        </div>
+    </div>
+
+    <div id="telaCadastro" style="display: none;">
+        <div id="settingsGear">
+            <button onclick="toggleSettingsMenu()">⚙️</button>
+            <div id="settingsMenu" style="display: none;">
+                <button class="menu-item" onclick="showAccountDetails()">Sua Conta</button>
+                <button class="menu-item" onclick="toggleDarkMode()">Modo Escuro</button>
+                <hr style="margin: 5px 0; border-color: #eee;">
+                <button class="menu-item" onclick="fazerLogoutTeste()">Sair da Conta</button>
+            </div>
+        </div>
+        
+        <h2>Controle de Estoque</h2>
+
+        <div class="toggle-btns">
+            <button id="btnPedagogicos" onclick="mostrarSecao('pedagogicos')" disabled>Pedagógicos</button>
+            <button id="btnLimpeza" onclick="mostrarSecao('limpeza')">Limpeza</button>
+            <button id="btnHigiene" onclick="mostrarSecao('higiene')">Higiene</button>
+            <button id="btnObjetos" onclick="mostrarSecao('objetos')">Outros Objetos</button>
+            <button id="btnRelatorios" onclick="mostrarSecao('relatorios')">Relatórios</button>
+        </div>
+        
+        <div id="secaoRelatorios" style="display: none;">
+            <h3>Relatórios Gerenciais</h3>
+            
+            <div class="relatorio-box">
+                <h4>1. Produtos Vencendo em Breve (Próximos 30 dias)</h4>
+                <ul id="relatorioVencimento" class="lista-relatorio"></ul>
+            </div>
+            
+            <hr>
+            
+            <div class="relatorio-box">
+                <h4>2. Produtos com Estoque Baixo (Abaixo de 5 itens)</h4>
+                <ul id="relatorioEstoqueBaixo" class="lista-relatorio"></ul>
+            </div>
+        </div>
+        
+        <div id="secaoPedagogicos" style="display: block;">
+            <div class="form-card">
+                <h3>Cadastrar Produto Pedagógico</h3>
+                <label for="produtoPedagogicoNome">Nome do Produto:</label>
+                <input type="text" id="produtoPedagogicoNome" placeholder="Ex: Livro, Caneta" />
+                
+                <label for="produtoPedagogicoUnidade">Unidade de Medida (Ex: Unidade, Caixa, Litro):</label>
+                <input type="text" id="produtoPedagogicoUnidade" placeholder="Ex: Unidade, Caixa" value="Unidade" />
+                
+                <label for="produtoPedagogicoValidade">Data de Validade (opcional):</label>
+                <input type="date" id="produtoPedagogicoValidade" />
+                <label for="produtoPedagogicoQuantidade">Quantidade:</label>
+                <input type="number" id="produtoPedagogicoQuantidade" placeholder="Ex: 10" min="1" />
+                <button onclick="cadastrarProduto('pedagogicos')">Cadastrar Produto</button>
+            </div>
+            <hr>
+
+            <h3>Produtos Pedagógicos (Estoque)</h3>
+            
+            <div class="indicadores">
+                <div id="pedagogicosTotal" class="indicador-item total-item"></div>
+                <div id="pedagogicosBaixo" class="indicador-item baixo-item"></div>
+            </div>
+
+            <div class="barra-pesquisa">
+                <input type="text" id="pesquisaPedagogicos" placeholder="Pesquisar..." oninput="filtrarProdutos('pedagogicos')" />
+            </div>
+            
+            <div class="opcoes-filtro">
+                <label><input type="checkbox" id="filtroBaixoPedagogicos" onchange="filtrarProdutos('pedagogicos')" /> Estoque Baixo</label>
+                <label><input type="checkbox" id="filtroVencendoPedagogicos" onchange="filtrarProdutos('pedagogicos')" /> Vencendo (30 dias)</label>
+            </div>
+
+            <ul id="listaPedagogicos"></ul>
+        </div>
+
+        <div id="secaoLimpeza" style="display: none;">
+            <div class="form-card">
+                <h3>Cadastrar Produto de Limpeza</h3>
+                <label for="produtoLimpezaNome">Nome do Produto:</label>
+                <input type="text" id="produtoLimpezaNome" placeholder="Ex: Sabão, Alvejante" />
+                
+                <label for="produtoLimpezaUnidade">Unidade de Medida (Ex: Unidade, Caixa, Litro):</label>
+                <input type="text" id="produtoLimpezaUnidade" placeholder="Ex: Litro, Pacote" value="Litro" />
+                
+                <label for="produtoLimpezaValidade">Data de Validade (opcional):</label>
+                <input type="date" id="produtoLimpezaValidade" />
+                <label for="produtoLimpezaQuantidade">Quantidade:</label>
+                <input type="number" id="produtoLimpezaQuantidade" placeholder="Ex: 10" min="1" />
+                <button onclick="cadastrarProduto('limpeza')">Cadastrar Produto</button>
+            </div>
+            <hr>
+
+            <h3>Produtos de Limpeza (Estoque)</h3>
+            
+            <div class="indicadores">
+                <div id="limpezaTotal" class="indicador-item total-item"></div>
+                <div id="limpezaBaixo" class="indicador-item baixo-item"></div>
+            </div>
+
+            <div class="barra-pesquisa">
+                <input type="text" id="pesquisaLimpeza" placeholder="Pesquisar..." oninput="filtrarProdutos('limpeza')" />
+            </div>
+            
+            <div class="opcoes-filtro">
+                <label><input type="checkbox" id="filtroBaixoLimpeza" onchange="filtrarProdutos('limpeza')" /> Estoque Baixo</label>
+                <label><input type="checkbox" id="filtroVencendoLimpeza" onchange="filtrarProdutos('limpeza')" /> Vencendo (30 dias)</label>
+            </div>
+            
+            <ul id="listaLimpeza"></ul>
+        </div>
+
+        <div id="secaoHigiene" style="display: none;">
+            <div class="form-card">
+                <h3>Cadastrar Produto de Higiene</h3>
+                <label for="produtoHigieneNome">Nome do Produto:</label>
+                <input type="text" id="produtoHigieneNome" placeholder="Ex: Papel, Sabonete" />
+                
+                <label for="produtoHigieneUnidade">Unidade de Medida (Ex: Unidade, Caixa, Litro):</label>
+                <input type="text" id="produtoHigieneUnidade" placeholder="Ex: Rolo, Unidade" value="Rolo" />
+                
+                <label for="produtoHigieneValidade">Data de Validade (opcional):</label>
+                <input type="date" id="produtoHigieneValidade" />
+                <label for="produtoHigieneQuantidade">Quantidade:</label>
+                <input type="number" id="produtoHigieneQuantidade" placeholder="Ex: 10" min="1" />
+                <button onclick="cadastrarProduto('higiene')">Cadastrar Produto</button>
+            </div>
+            <hr>
+
+            <h3>Produtos de Higiene (Estoque)</h3>
+            
+            <div class="indicadores">
+                <div id="higieneTotal" class="indicador-item total-item"></div>
+                <div id="higieneBaixo" class="indicador-item baixo-item"></div>
+            </div>
+
+            <div class="barra-pesquisa">
+                <input type="text" id="pesquisaHigiene" placeholder="Pesquisar..." oninput="filtrarProdutos('higiene')" />
+            </div>
+            
+            <div class="opcoes-filtro">
+                <label><input type="checkbox" id="filtroBaixoHigiene" onchange="filtrarProdutos('higiene')" /> Estoque Baixo</label>
+                <label><input type="checkbox" id="filtroVencendoHigiene" onchange="filtrarProdutos('higiene')" /> Vencendo (30 dias)</label>
+            </div>
+
+            <ul id="listaHigiene"></ul>
+        </div>
+        
+        <div id="secaoObjetos" style="display: none;">
+            <div class="form-card">
+                <h3>Cadastrar Outros Objetos/Materiais</h3>
+                <label for="nomeObjeto">Nome do Objeto:</label>
+                <input type="text" id="nomeObjeto" placeholder="Ex: Bola, Cadeira, Tesoura" />
+                <label for="quantidadeObjeto">Quantidade:</label>
+                <input type="number" id="quantidadeObjeto" placeholder="Ex: 5" min="1" />
+                <button onclick="cadastrarObjeto()">Cadastrar Objeto</button>
+            </div>
+            <hr>
+
+            <h3>Objetos Cadastrados (Teste)</h3>
+            
+            <div class="indicadores">
+                <div id="objetosTotal" class="indicador-item total-item"></div>
+                <div id="objetosBaixo" class="indicador-item baixo-item"></div>
+            </div>
+
+            <div class="barra-pesquisa">
+                <input type="text" id="pesquisaObjeto" placeholder="Pesquisar objeto..." oninput="filtrarObjetos()" />
+            </div>
+            
+            <div class="opcoes-filtro">
+                <label><input type="checkbox" id="filtroBaixoObjetos" onchange="filtrarObjetos()" /> Estoque Baixo</label>
+            </div>
+
+            <ul id="listaObjetos"></ul>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <p id="modalMensagem"></p>
+            <div class="modal-buttons">
+                <button onclick="confirmarRemocao()">Sim</button>
+                <button onclick="fecharModal()">Não</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="accountModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h3>Detalhes da Conta</h3>
+            <div id="accountDetailsContainer">
+                <p><strong>Nome Completo:</strong> <span id="accountName"></span></p>
+                <p><strong>Idade:</strong> <span id="accountAge"></span></p>
+                <p><strong>Sexo:</strong> <span id="accountGender"></span></p>
+                <hr>
+                <p><strong>E-mail:</strong> <span id="accountEmail"></span></p>
+                <p><strong>Senha:</strong> <span id="accountPassword"></span></p>
+            </div>
+            <button onclick="document.getElementById('accountModal').style.display='none'">Fechar</button>
+        </div>
+    </div>
+
+    <div id="snackbar" class="snackbar"></div>
+
+    <script src="script.js"></script>
+
+    <footer style="text-align:center; margin-top: 40px; color: #666; font-size: 14px;">
+        Desenvolvido por <strong>Rafael Martins Francisco</strong>
+    </footer>
+</body>
+</html>
